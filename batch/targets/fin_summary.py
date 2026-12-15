@@ -1,10 +1,13 @@
 import datetime
+import logging
 from typing import Any
 
 import psycopg
 
 import db
 from jquants_client import JQuantsClient
+
+logger = logging.getLogger(__name__)
 
 
 def _blank_to_none(v: Any) -> Any:
@@ -76,6 +79,16 @@ def run(cur: psycopg.Cursor, client: JQuantsClient, target_date: datetime.date |
                 "roe": _to_float(raw.get("ROE")),
             }
         )
+
+    # fins/summary includes issuers that never appear in /v2/equities/master
+    # (e.g. Code 50390), which would violate the FK to brand - skip them.
+    known_codes = db.fetch_existing_codes(cur, "brand", {r["code"] for r in rows})
+    skipped = [r for r in rows if r["code"] not in known_codes]
+    for r in skipped:
+        logger.warning(
+            "skip fin_summary disc_no=%s: code %s not in brand", r["disc_no"], r["code"]
+        )
+    rows = [r for r in rows if r["code"] in known_codes]
 
     db.upsert(cur, "fin_summary", rows, conflict_columns=["disc_no"])
     return len(rows)
