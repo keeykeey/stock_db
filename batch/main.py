@@ -1,5 +1,6 @@
 import argparse
 import datetime
+import logging
 import sys
 
 import db
@@ -8,6 +9,7 @@ from targets import brand, equity_history, fin_summary
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="jquants -> stock_db batch")
     sub = parser.add_subparsers(dest="target", required=True)
 

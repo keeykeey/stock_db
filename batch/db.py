@@ -61,3 +61,14 @@ def fetch_code_by_label(cur: psycopg.Cursor, table: str, label: str, column: str
     if row is None:
         raise ValueError(f"no row in {table} with {column}={label!r}")
     return row[0]
+
+
+def fetch_existing_codes(cur: psycopg.Cursor, table: str, codes: set[str]) -> set[str]:
+    """Returns the subset of `codes` present in table.code."""
+    if not codes:
+        return set()
+    query = sql.SQL("SELECT code FROM {table} WHERE code = ANY(%s)").format(
+        table=sql.Identifier(table)
+    )
+    cur.execute(query, (list(codes),))
+    return {row[0] for row in cur.fetchall()}
