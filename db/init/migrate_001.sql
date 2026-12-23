@@ -112,9 +112,21 @@ CREATE TABLE IF NOT EXISTS fin_summary (
     f_div_unit         integer,
     f_div_total_ann    bigint,
     f_payout_ratio_ann numeric,
+    f_sales            bigint,
+    f_op               bigint,
+    f_odp              bigint,
+    f_np               bigint,
+    f_eps              numeric,
     sh_out_fy          bigint,
     tr_sh_fy           bigint,
+    sh_eq              bigint,
     roe                numeric
+);
+
+CREATE TABLE IF NOT EXISTS latest_fin_indicators (
+    code               varchar(5) PRIMARY KEY,
+    created_at    timestamptz DEFAULT now(),
+    updated_at    timestamptz DEFAULT now()
 );
 
 -- insert

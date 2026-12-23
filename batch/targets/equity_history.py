@@ -1,11 +1,12 @@
 import datetime
-
 import psycopg
-
 import db
+import logging
 from jquants_client import JQuantsClient
 
 DEFAULT_LOOKBACK_DAYS = 5
+
+logger = logging.getLogger(__name__)
 
 
 def _recent_business_days(days: int, today: datetime.date) -> list[datetime.date]:
@@ -51,6 +52,14 @@ def run(cur: psycopg.Cursor, client: JQuantsClient, lookback_days: int = DEFAULT
                     "adj_vo": raw["AdjVo"],
                 }
             )
+
+    known_codes = db.fetch_existing_codes(cur, "brand", {r["code"] for r in rows})
+    skipped = [r for r in rows if r["code"] not in known_codes]
+    for r in skipped:
+        logger.warning(
+            "skip equity_history code %s not in brand", r["code"]
+        )
+    rows = [r for r in rows if r["code"] in known_codes]
 
     db.upsert(cur, "equity_history", rows, conflict_columns=["code", "target_date"])
     return len(rows)

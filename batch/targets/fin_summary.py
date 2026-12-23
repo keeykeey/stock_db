@@ -74,8 +74,14 @@ def run(cur: psycopg.Cursor, client: JQuantsClient, target_date: datetime.date |
                 "f_div_unit": _to_int(raw.get("FDivUnit")),
                 "f_div_total_ann": _to_int(raw.get("FDivTotalAnn")),
                 "f_payout_ratio_ann": _to_float(raw.get("FPayoutRatioAnn")),
+                "f_sales": _to_int(raw.get("FSales")),
+                "f_op": _to_int(raw.get("FOP")),
+                "f_odp": _to_int(raw.get("FOdP")),
+                "f_np": _to_int(raw.get("FNP")),
+                "f_eps": _to_int(raw.get("FEPS")),
                 "sh_out_fy": _to_int(raw.get("ShOutFY")),
                 "tr_sh_fy": _to_int(raw.get("TrShFY")),
+                "sh_eq": _to_int(raw.get("ShEq")),
                 "roe": _to_float(raw.get("ROE")),
             }
         )
